@@ -94,6 +94,26 @@ stream is decoded in a loop by each program. The saved web pages are not in this
 - The reference is Ubuntu's package, `libbrotlidec.so.1.2.0`, not a build made for this measurement, used through a C
   harness compiled with `gcc -O2`.
 
+### Memory
+
+Peak resident memory of one process that unpacks one file and writes the bytes to `/dev/null` (`ru_maxrss`, median of 5
+runs, cargo release build of `examples/unbrotli`; the log is `brotli-decoder-memory-1.txt`, kept by the author, and the
+tools to repeat it are `examples/unbrotli.rs` and a six-line C harness around `BrotliDecoderDecompress`). The streams are
+made by Google's encoder from Python sources, window 24:
+
+| Unpacked | Packed | this decoder | Google, one call (`BrotliDecoderDecompress`, a buffer of the exact size) | Google, streaming (`brotli -d -c`) |
+|---|---|---|---|---|
+| 0.1 MB and 1 MB (q5, q11) | 0.02 to 0.2 MB | 8.9 MB | 8.9 MB | 8.9 MB |
+| 16 MB (q5) | 3.2 MB | 24.1 MB | 35.4 MB | 19.0 MB |
+| 16 MB (q11) | 2.7 MB | 22.9 MB | 34.8 MB | 18.8 MB |
+| 128 MB (q5) | 24.1 MB | 170.9 MB | 162.7 MB | 19.8 MB |
+
+Where a caller has the whole stream and wants the whole output, as `decompress` does, this decoder used 0.66 to 0.68 of
+the memory of Google's one call at 16 MB (the one call keeps a ring buffer of the window's size beside the output; this
+decoder writes straight into the output) and 1.05 of it at 128 MB, where the output and the input dominate. Google's
+streaming decoder needs about 19 MB at any size, which this crate cannot do: it has no streaming interface (see Limits).
+The Rattle build was not measured for memory, and q11 at 128 MB was not made.
+
 ## API
 
 ```text
@@ -178,7 +198,8 @@ those files. The speed inputs from `/usr/share/doc` depend on the installed pack
 
 ## Limits
 
-- Not supported: streaming (the whole stream and the whole output are in memory), large windows (window bits
+- Not supported: streaming (the whole stream and the whole output are in memory: at 128 MB of output Google's streaming
+  decoder used 20 MB and this one 171 MB, see Memory), large windows (window bits
   `0b0010001`), custom dictionaries, bytes after the end of the stream.
 - `decompress` copies the input once (with 64 zero bytes after it) and holds the output; a stream of 54 bytes unpacks to
   64 MiB, and the process measured 67 MB resident for it (`brotli-decoder-cut-bomb-1.txt`). A caller that does not trust
