@@ -1,0 +1,33 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
+
+# The proved build: every index, borrow and allocation is proved memory safe. No contracts are written for this code.
+rattle_library(
+    name = "brotli_decoder",
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)
+
+# A program that times the decoder (examples/bench_decode.rs), proved and built at O3 as Rattle builds its proved
+# programs. tools/bench.py can run it in place of the cargo build.
+rattle_binary(
+    name = "bench_decode",
+    srcs = ["examples/bench_decode.rs"],
+    root = "examples/bench_decode.rs",
+    o3 = True,
+    deps = [
+        ":brotli_decoder",
+        "@rattle//library/std",
+    ],
+)
+
+# The program behind tools/compare_with_google.py (examples/decode_many.rs), proved, at O3.
+rattle_binary(
+    name = "decode_many",
+    srcs = ["examples/decode_many.rs"],
+    root = "examples/decode_many.rs",
+    o3 = True,
+    deps = [
+        ":brotli_decoder",
+        "@rattle//library/std",
+    ],
+)

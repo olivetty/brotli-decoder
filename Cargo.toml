@@ -1,0 +1,29 @@
+[package]
+name = "brotli-decoder"
+version = "0.1.0"
+edition = "2021"
+description = "A Brotli (RFC 7932) decoder in Rust with no dependencies and no unsafe, for whole streams in memory, with a limit on the output; built with Rattle"
+license = "MIT"
+repository = "https://github.com/olivetty/brotli-decoder"
+readme = "README.md"
+keywords = ["brotli", "decompression", "rfc7932", "compression"]
+categories = ["compression", "algorithms"]
+
+[lib]
+path = "src/lib.rs"
+
+[[example]]
+name = "unbrotli"
+path = "examples/unbrotli.rs"
+
+[[example]]
+name = "decode_many"
+path = "examples/decode_many.rs"
+
+[[example]]
+name = "bench_decode"
+path = "examples/bench_decode.rs"
+
+[[example]]
+name = "dump_tables"
+path = "examples/dump_tables.rs"

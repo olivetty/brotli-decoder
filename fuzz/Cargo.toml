@@ -1,0 +1,28 @@
+# Coverage-guided fuzzing of the decoder with cargo-fuzz (libFuzzer and the address sanitizer). From the root of the
+# repository, with the Brotli streams of tests/data as the first corpus (libFuzzer writes what it finds to the corpus
+# directory, so it is a copy and not tests/data itself):
+#     mkdir -p fuzz/corpus/decompress && cp tests/data/*.br fuzz/corpus/decompress/
+#     cargo +nightly-2026-08-15 fuzz run decompress -- -max_total_time=600
+# Not part of the crate: it is a package of its own, which needs libfuzzer-sys.
+[package]
+name = "brotli-decoder-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+brotli-decoder = { path = ".." }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "decompress"
+path = "fuzz_targets/decompress.rs"
+test = false
+doc = false
+bench = false
